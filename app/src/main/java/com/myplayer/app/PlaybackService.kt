@@ -225,6 +225,15 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    /** بيخلي الخدمة foreground حتى وهي في Pause عشان النظام ميقتلش العملية والإشعار يفضل. */
+    override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+        val p = session.player
+        val keep = startInForegroundRequired ||
+            (p.mediaItemCount > 0 &&
+                (p.playbackState == Player.STATE_READY || p.playbackState == Player.STATE_BUFFERING))
+        super.onUpdateNotification(session, keep)
+    }
+
     private fun buildCloseButton(): CommandButton {
         return CommandButton.Builder()
             .setDisplayName(getString(R.string.notif_close))
