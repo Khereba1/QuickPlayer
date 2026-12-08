@@ -16,6 +16,7 @@ data class MediaEntry(
     val durationMs: Long,
     val isVideo: Boolean,
     val dateAdded: Long,
+    val path: String = "",
 ) {
     fun toMediaItem(): MediaItem {
         val extras = Bundle()

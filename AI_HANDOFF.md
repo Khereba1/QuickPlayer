@@ -11,13 +11,15 @@ writing code, and say honestly what you did not verify.
 
 ## 1. The app
 
-- **Name:** QuickPlayer · **version 3.9.4** (`versionCode 28`)
+- **Name:** QuickPlayer · **version 4.0.0** (`versionCode 30`)
 - **applicationId:** `com.khereba1.quickplayer` · **source namespace:** `com.myplayer.app`
   (an old package name — keep it; renaming it makes a second app on the phone)
 - **SDK:** minSdk 29, targetSdk 34, compileSdk 35
 - **Languages:** Arabic + English (RTL correct in Arabic)
 - **Permissions:** READ_EXTERNAL_STORAGE (maxSdk 32), READ_MEDIA_AUDIO, READ_MEDIA_VIDEO,
-  POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK, WAKE_LOCK.
+  POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK, WAKE_LOCK,
+  **MANAGE_EXTERNAL_STORAGE** (v4.0, only for the built-in Files screen; asked on first use with an
+  explanation screen, read-only use).
   **No INTERNET and no QUERY_ALL_PACKAGES.** The manifest has a `<queries>` block with only
   `com.whatsapp` and `com.whatsapp.w4b`, so the app can tell which WhatsApp is installed.
 - **allowBackup:** true
@@ -87,6 +89,11 @@ smooth playback, Arabic and English done properly, and no permission the app doe
   The Playlists tab opens the statuses screen.
 - `NowPlayingScreen.kt` — the now-playing screen.
 - `VideoPlayerScreen.kt` — the video player: gestures, clean mode, edge-to-edge, tracks, PiP.
+- `FilesScreen.kt` — **built-in file manager** (opened by the file icon in the library top bar): shortcuts,
+  breadcrumb, folders first, tap a file = play the rest of the folder as a queue, Play all / Shuffle,
+  long-press multi-select, folder menu (play, with subfolders, shuffle). Files known to MediaStore are
+  mapped by path (`vm.entryForPath`, from the `DATA` column) so recents/playlists/resume work; other
+  files get `f:<path>` keys (not stored in recents). Back arrow leaves, system back goes up a folder.
 - `StatusScreen.kt` — **WhatsApp statuses**: folder permission, grid, filters, selection, the pager
   viewer (photos and videos), save and share. Not a "now playing" card.
 - `SettingsScreen.kt` — settings, including the log viewer.
@@ -116,8 +123,10 @@ Resources: `values/strings.xml` + `values-ar/strings.xml` (every string must exi
    apps (WhatsApp voice notes) ask for "may duck", ExoPlayer then only lowers the volume and the owner
    hears both at once. Keep the rules in section 5.
 5. **`FdDataSource` stays.** It is what lets other apps hand files over without copying.
-6. **Never read or write the owner's media with broad permissions.** Statuses are read through the
-   folder the owner picked (SAF) and saved through MediaStore; do not add all-files access.
+6. **Broad file access is for the Files screen only.** The owner approved All-files access in v4.0
+   (`MANAGE_EXTERNAL_STORAGE`) so `FilesScreen.kt` can browse folders. Use it only to list folders and
+   play media; never write or delete with it. Statuses still use the SAF folder grant and are saved
+   through MediaStore. The library tabs still use MediaStore and work without it.
 7. Every new string goes into `values/strings.xml` **and** `values-ar/strings.xml`.
 8. Never name a function `setX`/`getX` when a property `X` exists — the JVM signature clash fails
    the build. Use `updateX`.
@@ -230,7 +239,8 @@ sideways and hold. If it crashes on start, the file is `Download/QuickPlayer/Log
 
 ## 9. Current state
 
-- Version 3.9.4 is complete and stable and the owner uses it daily. It is a finished app: changes
+- Version 4.0.0 adds the Files screen and keeps the notification alive while paused (v3.9.5);
+  neither was build-tested when written. Version 3.9.4 was complete and stable and the owner uses it daily. It is a finished app: changes
   should be small and careful, not a rewrite.
 - Not verified on any device other than the owner's Realme 11 (Android 15, ColorOS). The owner's
   reports from that phone are the only test evidence.

@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- مدير الملفات المدمج: بيتطلب من المستخدم أول مرة يفتح شاشة الملفات فقط (للقراءة، من غير أي اتصال بالإنترنت) -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <!-- عشان نعرف واتساب العادي أو بيزنس متثبتين (من غير صلاحية قراءة كل التطبيقات) -->
     <queries>
@@ -21,6 +23,7 @@
     <application
         android:name=".App"
         android:allowBackup="true"
+        android:requestLegacyExternalStorage="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"

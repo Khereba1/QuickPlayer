@@ -89,6 +89,20 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private var allAudio: List<MediaEntry> = emptyList()
     private var allVideos: List<MediaEntry> = emptyList()
     private var byKey: Map<String, MediaEntry> = emptyMap()
+    private var byPath: Map<String, MediaEntry> = emptyMap()
+
+    /** شاشة الملفات (مدير الملفات المدمج) */
+    var showFiles by mutableStateOf(false)
+    var filesPath by mutableStateOf<String?>(null)
+
+    fun setFilesFolder(path: String) {
+        filesPath = path
+        prefs.edit().putString("files_path", path).apply()
+    }
+
+    fun lastFilesFolder(): String? = filesPath ?: prefs.getString("files_path", null)
+
+    fun entryForPath(path: String): MediaEntry? = byPath[path]
 
     // ---------- قوائم المستخدم ----------
     var playlists by mutableStateOf<Map<String, List<String>>>(emptyMap())
@@ -283,6 +297,10 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                 for (e in allAudio) map[e.key] = e
                 for (e in allVideos) map[e.key] = e
                 byKey = map
+                val pm = HashMap<String, MediaEntry>()
+                for (e in allAudio) if (e.path.isNotEmpty()) pm[e.path] = e
+                for (e in allVideos) if (e.path.isNotEmpty()) pm[e.path] = e
+                byPath = pm
                 refilter()
                 AppLog.log("LIB", "loaded " + allAudio.size + " audio, " + allVideos.size + " video")
             }
@@ -308,6 +326,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATE_ADDED,
             MediaStore.Audio.Media.BUCKET_DISPLAY_NAME,
+            MediaStore.Audio.Media.DATA,
         )
         val sel = MediaStore.Audio.Media.IS_RINGTONE + "=0 AND " +
             MediaStore.Audio.Media.IS_NOTIFICATION + "=0 AND " +
@@ -329,6 +348,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                         durationMs = c.getLong(5),
                         isVideo = false,
                         dateAdded = c.getLong(6),
+                        path = cleanText(c.getString(8)),
                     ),
                 )
             }
@@ -346,6 +366,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             MediaStore.Video.Media.DURATION,
             MediaStore.Video.Media.DATE_ADDED,
             MediaStore.Video.Media.BUCKET_DISPLAY_NAME,
+            MediaStore.Video.Media.DATA,
         )
         ctx.contentResolver.query(base, proj, null, null, MediaStore.Video.Media.DATE_ADDED + " DESC")?.use { c ->
             while (c.moveToNext()) {
@@ -363,6 +384,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                         durationMs = c.getLong(3),
                         isVideo = true,
                         dateAdded = c.getLong(4),
+                        path = cleanText(c.getString(6)),
                     ),
                 )
             }
@@ -472,7 +494,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun markRecent(key: String) {
-        if (key.startsWith("ext:") || key.startsWith("status:")) return
+        if (key.startsWith("ext:") || key.startsWith("status:") || key.startsWith("f:")) return
         val list = ArrayList<String>()
         list.add(key)
         for (k in recent) if (k != key) list.add(k)

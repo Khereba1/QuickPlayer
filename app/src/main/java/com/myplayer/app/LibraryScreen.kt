@@ -150,13 +150,6 @@ private fun MediaTab(vm: PlayerViewModel, video: Boolean) {
         sortEntries(filtered, sort)
     }
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) {
-            val type = ctx.contentResolver.getType(uri) ?: ""
-            vm.playExternal(uri, type.startsWith("video"))
-        }
-    }
-
     Column(modifier = Modifier.fillMaxSize()) {
         TextField(
             value = query,
@@ -237,7 +230,7 @@ private fun MediaTab(vm: PlayerViewModel, video: Boolean) {
                     }
                 }
             }
-            IconButton(onClick = { picker.launch(arrayOf("audio/*", "video/*", "application/ogg")) }, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = { vm.showFiles = true }, modifier = Modifier.size(40.dp)) {
                 Ico(R.drawable.ic_open, stringResource(R.string.open_files))
             }
             IconButton(onClick = { vm.loadLibrary() }, modifier = Modifier.size(40.dp)) { Ico(R.drawable.ic_refresh, stringResource(R.string.refresh)) }

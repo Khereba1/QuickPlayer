@@ -194,4 +194,21 @@
     <string name="ok">تمام</string>
     <string name="audio_only">صوت فقط</string>
     <string name="notif_close">إغلاق</string>
+    <string name="files_title">الملفات</string>
+    <string name="files_perm_title">الوصول لكل الملفات</string>
+    <string name="files_perm_body">عشان تتصفح الفولدرات زي مدير الملفات وتشغّل كل فولدر كقائمة تشغيل، QuickPlayer محتاج صلاحية \"الوصول لكل الملفات\". بنستخدمها للقراءة وتشغيل الميديا بس. التطبيق مفيهوش صلاحية إنترنت، فمفيش حاجة بتخرج من موبايلك.</string>
+    <string name="files_perm_grant">افتح الإعدادات</string>
+    <string name="files_perm_hint">فعّل \"السماح بإدارة كل الملفات\" لـ QuickPlayer وارجع.</string>
+    <string name="files_use_picker">اختار ملف واحد بدل كده</string>
+    <string name="files_internal">الذاكرة الداخلية</string>
+    <string name="files_sd">كارت الذاكرة</string>
+    <string name="files_empty">مفيش فولدرات أو ميديا هنا.</string>
+    <string name="files_play_all">تشغيل الكل</string>
+    <string name="files_play_folder">تشغيل الفولدر</string>
+    <string name="files_play_sub">تشغيل مع الفولدرات الفرعية</string>
+    <string name="files_selected_n">%s محدد</string>
+    <string name="files_select_all">تحديد الكل</string>
+    <string name="files_added_n">اتضاف %s ملف</string>
+    <string name="files_no_playlists">مفيش قوايم لسه. اعمل واحدة من تبويب القوائم.</string>
+    <string name="files_items_n">%s ميديا</string>
 </resources>

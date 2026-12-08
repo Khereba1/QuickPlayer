@@ -308,6 +308,10 @@ fun PlayerApp(
                     )
                 }
 
+                if (vm.showFiles && !vm.inPip) {
+                    FilesScreen(vm = vm)
+                }
+
                 AnimatedVisibility(
                     visible = vm.showPlayer && !isVideo && item != null && !vm.inPip,
                     enter = slideInVertically(initialOffsetY = { it }),
