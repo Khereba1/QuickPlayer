@@ -115,8 +115,7 @@ private fun listDir(dir: File): List<FileNode> {
     for (k in kids) {
         if (k.name.startsWith(".")) continue
         if (k.isDirectory) {
-            val count = k.listFiles()?.count { !it.isDirectory && !it.name.startsWith(".") && mediaKind(it) != 0 } ?: 0
-            out.add(FileNode(k, true, count))
+            out.add(FileNode(k, true, -1))
         } else if (mediaKind(k) != 0) {
             out.add(FileNode(k, false, 0))
         }
@@ -128,6 +127,10 @@ private fun listDir(dir: File): List<FileNode> {
             naturalCompare(x.file.name.lowercase(Locale.ROOT), y.file.name.lowercase(Locale.ROOT))
         }
     }
+}
+
+private fun countMedia(dir: File): Int {
+    return dir.listFiles()?.count { !it.isDirectory && !it.name.startsWith(".") && mediaKind(it) != 0 } ?: 0
 }
 
 private fun collectMedia(dir: File, depth: Int, out: MutableList<File>) {
@@ -241,7 +244,20 @@ fun FilesScreen(vm: PlayerViewModel) {
     LaunchedEffect(path, granted, reload) {
         selected = emptySet()
         if (granted) {
-            nodes = withContext(Dispatchers.IO) { listDir(File(path)) }
+            val first = withContext(Dispatchers.IO) { listDir(File(path)) }
+            nodes = first
+            // عدد الميديا في كل فولدر بيتحسب بعد ما القائمة تظهر، على دفعات
+            val dirs = first.filter { it.isDir }
+            val counts = HashMap<String, Int>()
+            var i = 0
+            while (i < dirs.size) {
+                val batch = dirs.subList(i, minOf(i + 6, dirs.size))
+                withContext(Dispatchers.IO) {
+                    for (d in batch) counts[d.file.absolutePath] = countMedia(d.file)
+                }
+                nodes = first.map { n -> if (n.isDir && counts.containsKey(n.file.absolutePath)) n.copy(mediaCount = counts[n.file.absolutePath] ?: 0) else n }
+                i += 6
+            }
         }
     }
 

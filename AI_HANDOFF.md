@@ -11,7 +11,7 @@ writing code, and say honestly what you did not verify.
 
 ## 1. The app
 
-- **Name:** QuickPlayer · **version 4.0.0** (`versionCode 30`)
+- **Name:** QuickPlayer · **version 4.0.1** (`versionCode 31`)
 - **applicationId:** `com.khereba1.quickplayer` · **source namespace:** `com.myplayer.app`
   (an old package name — keep it; renaming it makes a second app on the phone)
 - **SDK:** minSdk 29, targetSdk 34, compileSdk 35
